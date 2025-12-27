@@ -1,0 +1,172 @@
+You are a senior full-stack engineer.
+
+Build a LOCALHOST-ONLY inventory & profit management web application using the MERN stack (MongoDB, Express, React, Node.js). No hosting or deployment needed.
+
+-----------------------------------
+TECH STACK
+-----------------------------------
+Frontend: React (Vite or CRA)
+Backend: Node.js + Express
+Database: MongoDB (local instance)
+State management: React hooks (no Redux needed)
+Charts: Chart.js or Recharts
+Styling: Simple CSS or Tailwind
+Authentication: NONE (single user system)
+
+-----------------------------------
+CORE CONCEPT
+-----------------------------------
+This is a product inventory system where:
+- Products can be purchased multiple times at different buy prices
+- An average buy price is maintained
+- Products are sold using either Unique ID or Product ID
+- Profit is calculated per sale
+- Dashboard shows monthly & yearly profit + inventory value
+
+-----------------------------------
+DATABASE MODELS
+-----------------------------------
+
+1) Product Schema
+- name (string, required)
+- company (string, required)
+- productID (string, optional)
+- uniqueID (string, required, unique)
+- totalQuantity (number, required)
+- averageBuyPrice (number, required)
+- createdAt (date)
+
+2) Purchase Schema
+- productRef (ObjectId → Product)
+- buyPrice (number)
+- quantity (number)
+- date (date)
+
+3) Sale Schema
+- productRef (ObjectId → Product)
+- sellingPrice (number)
+- quantity (number)
+- profitPerUnit (number)
+- totalProfit (number)
+- date (date)
+
+-----------------------------------
+UNIQUE ID LOGIC
+-----------------------------------
+uniqueID = combination of:
+- product name
+- company
+- productID (if available)
+formatted & slugified
+Example: sony-headphone-wh1000xm5
+
+If productID is missing, generate using name + company only.
+
+-----------------------------------
+PAGE 1: PRODUCT ENTRY (PURCHASE FORM)
+-----------------------------------
+
+Form Fields:
+- name
+- company
+- productID (optional)
+- MRP (optional)
+- buy price
+- quantity
+- external unique ID (optional)
+
+Behavior:
+- If product exists (matched by productID OR uniqueID):
+    - Auto-fill name, company, uniqueID
+    - Recalculate average buy price:
+      newAvg = ((oldAvg * oldQty) + (newBuyPrice * newQty)) / totalQty
+    - Increase total quantity
+- If product does NOT exist:
+    - Generate uniqueID
+    - Create new product
+    - Set average buy price = buy price
+
+-----------------------------------
+PAGE 2: SELLING FORM
+-----------------------------------
+
+Form Fields:
+- uniqueID OR productID
+- selling price
+- quantity
+
+Auto-fill (after ID entered):
+- name
+- company
+- average buy price
+
+Validation:
+- Quantity cannot exceed available stock
+
+On Submit:
+- Deduct quantity from inventory
+- Store sale record
+- Profit per unit = selling price - average buy price
+- Total profit = profit per unit × quantity
+
+-----------------------------------
+PAGE 3: DASHBOARD (TABBED UI)
+-----------------------------------
+
+Use TAB navigation with two tabs:
+
+TAB 1: PROFIT
+- Monthly profit graph (bar or line chart)
+- Show:
+    - Current month total profit
+    - Total yearly profit
+
+Profit calculation source: Sale records
+
+TAB 2: INVENTORY
+- Show total inventory value:
+  sum of (averageBuyPrice × totalQuantity) for all products
+- Table showing:
+    - name
+    - company
+    - productID
+    - uniqueID
+    - total quantity
+    - average buy price
+    - inventory value per product
+
+-----------------------------------
+API ROUTES
+-----------------------------------
+
+POST   /products/purchase
+GET    /products/by-id/:identifier
+POST   /sales
+GET    /dashboard/profit
+GET    /dashboard/inventory
+
+-----------------------------------
+UI REQUIREMENTS
+-----------------------------------
+- Simple clean UI
+- Tabbed dashboard
+- Auto-fill logic must work smoothly
+- Show loading and error states
+- Use reusable components
+
+-----------------------------------
+OUTPUT EXPECTATION
+-----------------------------------
+1) Full backend (Express + MongoDB)
+2) Full frontend (React)
+3) Clear folder structure
+4) README explaining how to run locally:
+   - npm install
+   - start backend
+   - start frontend
+   - MongoDB setup
+
+DO NOT deploy.
+DO NOT add authentication.
+DO NOT over-engineer.
+Focus on correctness and clarity.
